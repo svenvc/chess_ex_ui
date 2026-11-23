@@ -55,13 +55,22 @@ defmodule ChessUIWeb.HistoryLive do
             </p>
           </div>
 
-          <.link
-            id="history-play"
-            navigate={~p"/"}
-            class="inline-flex w-fit items-center gap-1.5 rounded-lg bg-base-content px-3.5 py-2 text-sm font-semibold text-base-100 shadow-sm transition hover:bg-base-content/85 hover:shadow-md"
-          >
-            <.icon name="hero-play" class="size-3.5" /> Play a game
-          </.link>
+          <div class="flex shrink-0 flex-wrap items-center gap-2">
+            <.link
+              id="history-golden"
+              navigate={~p"/golden"}
+              class="inline-flex w-fit items-center gap-1.5 rounded-lg border border-warning/40 bg-warning/10 px-3.5 py-2 text-sm font-semibold text-warning shadow-sm transition hover:bg-warning/20 hover:shadow-md"
+            >
+              <.icon name="hero-star" class="size-3.5" /> Golden
+            </.link>
+            <.link
+              id="history-play"
+              navigate={~p"/"}
+              class="inline-flex w-fit items-center gap-1.5 rounded-lg bg-base-content px-3.5 py-2 text-sm font-semibold text-base-100 shadow-sm transition hover:bg-base-content/85 hover:shadow-md"
+            >
+              <.icon name="hero-play" class="size-3.5" /> Play a game
+            </.link>
+          </div>
         </header>
 
         <section id="history-stats" class="grid grid-cols-2 gap-3 sm:grid-cols-4">

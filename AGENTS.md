@@ -10,19 +10,22 @@ completed games are archived as PGN files.
 - `lib/chess_ex_ui_web/live/game_live.ex` — the `/` LiveView (also served at `/game`): game state, click handling, engine turns, status, notation and recording.
 - `lib/chess_ex_ui/game_archive.ex` — PGN storage: save, list, fetch and validate completed games.
 - `lib/chess_ex_ui_web/live/history_live.ex` — `/history`: chronological hall of fame and win/draw statistics.
-- `lib/chess_ex_ui_web/live/game_view_live.ex` — `/history/:id`: read-only PGN replay.
-- `lib/chess_ex_ui_web/controllers/game_download_controller.ex` — `/history/:id/download`: PGN download.
-- `lib/chess_ex_ui_web/game_format.ex` — shared date, duration and result formatting.
+- `lib/chess_ex_ui_web/live/game_view_live.ex` — `/history/:id` and `/golden/:id`: read-only PGN replay for an archived or an anthology game.
+- `lib/chess_ex_ui_web/live/golden_live.ex` — `/golden`: the 64-game Golden Board anthology as a table.
+- `lib/chess_ex_ui/golden_board.ex` — read-only access to the pinned anthology PGN, with cached parsing and stable slugs.
+- `lib/chess_ex_ui_web/controllers/game_download_controller.ex` — `/history/:id/download` and `/golden/:id/download`: PGN download.
+- `lib/chess_ex_ui_web/game_format.ex` — shared date, duration, round and result formatting.
 - `lib/chess_ex_ui_web/components/chess_board.ex` — presentational board component; sends a single `square_click` event unless `interactive` is false.
 - `lib/chess_ex_ui_web/chess_assets.ex` — board/piece asset lookup. Change the module attributes here to swap themes.
-- `lib/chess_ex_ui_web/components/layouts.ex` — application shell. The `bare` option renders only page content; `scroll` lets a bare page grow and scroll. Both the game and the history pages use bare; history also uses `scroll`.
+- `lib/chess_ex_ui_web/components/layouts.ex` — application shell. The `bare` option renders only page content; `scroll` lets a bare page grow and scroll. The game, history and golden pages use bare; history and golden also use `scroll`.
 - `priv/static/images/boards/blue.png` and `priv/static/images/pieces/gioco/*.svg` — vendored lichess assets.
+- `priv/anthology/golden_board.pgn` — vendored Golden Board anthology, pinned by commit in `ASSETS.md`.
 - `ASSETS.md` — provenance and licenses of the vendored assets.
 - `TODO.md` — completed first-pass work and the follow-up backlog.
 
 ## Running and testing
 
-- The `chess_ex` dependency is a path dependency to `../chess_ex`; check it out next to this repository.
+- The `chess_ex` dependency is a git dependency on branch `main`, locked in `mix.lock`; check the repository out next to this one to change the engine, push the change, then run `mix deps.update chess_ex`.
 - `mix setup` — fetch dependencies and install/build assets.
 - `mix phx.server` — start the development server; the board is at `/` (`/game` is an alias).
 - `mix assets.build` — rebuild Tailwind and esbuild after class or CSS changes.
@@ -134,11 +137,23 @@ precommit` or any other routine check.
 - The game page links to the saved record after a result. `/history` is chronological, newest first; `/history/:id` replays a PGN read-only.
 - `ChessUIWeb.ChessBoard` takes `interactive={false}` on replay pages so it does not emit `square_click` events.
 
+## Golden Board anthology
+
+- `/golden` lists the 64 curated games from the vendored `priv/anthology/golden_board.pgn` in anthology order; `/golden/:id` replays one, `/golden/:id/download` serves it as PGN.
+- `ChessUI.GoldenBoard` owns the file. It is read-only: never write to it, never add in-progress or archive games to it, and do not copy the file into `priv/static`.
+- Parse it with `Chess.PGN.parse_all/1`; do not hand-roll a second PGN reader. Serialise a single game with `Chess.PGN.to_pgn/1`; do not hand-roll a second PGN writer.
+- The ids are stable slugs such as `01-garry-kasparov-veselin-topalov-1999`: the leading number keeps repeated pairings apart. Validate with `GoldenBoard.id?/1`.
+- The parsed anthology is cached in `:persistent_term`; `GoldenBoard.warm/0` loads it in a temporary boot task. Do not parse the full file on every request.
+- `GameViewLive` serves both sources; keep the archive and anthology branches in the template rather than adding a second replay view.
+- When updating the anthology, pin the upstream commit in `ASSETS.md` and keep the credits on `/golden` and `/golden/:id`.
+- Black promotions in PGN are written uppercase (`b1=Q`); `Chess.SAN` must accept and emit that form, otherwise six anthology games fail to parse.
+
 ## Game page layout
 
 - `/` uses `<Layouts.app flash={@flash} bare>`: no app header, branding or theme toggle.
 - The page must fit in one viewport without page scrolling. The board is capped by both width and `100dvh`; the side panels scroll internally if needed.
 - Keep the turn indicator next to the New game / Switch sides / Resign controls.
+- Keep the History and Golden links next to the game controls; `/history` is the archive, `/golden` is the curated anthology.
 - File labels are below the board and rank labels to the left; both reverse with orientation.
 - Use `ChessUIWeb.ChessBoard` for board markup; do not hand-roll a second board.
 - The board marks the king in check with a red glow, derived from `Chess.Rules.in_check?/1` and `Chess.Board.king/2`; never re-implement attack detection.
@@ -150,6 +165,7 @@ precommit` or any other routine check.
 - `public/images/board/blue.png` is AGPLv3+ (lila authors and pirouetti).
 - `public/piece/gioco/*.svg` are CC BY-NC-SA 4.0 (sadsnake1).
 - Add attribution to `ASSETS.md` when adding a board or piece set.
+- `priv/anthology/golden_board.pgn` is the Golden Board anthology by Artem Legotin, pinned by commit in `ASSETS.md`; the upstream repository declares no license, so keep the credit visible.
 
 ## General project guidelines
 

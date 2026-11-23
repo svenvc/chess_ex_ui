@@ -37,6 +37,7 @@ defmodule ChessUIWeb.HistoryLiveTest do
     assert has_element?(view, "#games-empty")
     assert has_element?(view, "#stat-total", "0")
     assert has_element?(view, "#history-play")
+    assert has_element?(view, "#history-golden[href='/golden']")
     refute has_element?(view, "#nav-history")
   end
 

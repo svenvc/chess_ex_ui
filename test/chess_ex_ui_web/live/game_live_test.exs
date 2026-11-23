@@ -9,6 +9,7 @@ defmodule ChessUIWeb.GameLiveTest do
     assert has_element?(view, "#board")
     assert has_element?(view, "#new-game")
     assert has_element?(view, "#history-link[href='/history']")
+    assert has_element?(view, "#golden-link[href='/golden']")
   end
 
   test "renders the board, coordinates and empty panels", %{conn: conn} do

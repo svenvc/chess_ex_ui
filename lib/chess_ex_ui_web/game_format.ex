@@ -22,6 +22,43 @@ defmodule ChessUIWeb.GameFormat do
 
   def duration(_seconds), do: "—"
 
+  @doc """
+  Format a PGN date, which may be partial.
+
+  `1999.01.20` becomes `1999-01-20`, `1958.08.??` becomes `1958-08` and
+  `1958.??.??` becomes `1958`. An unknown date is a dash.
+  """
+  def date(value) when is_binary(value) do
+    case Regex.run(~r/\A(\d{4})(?:\.(\d{2}|\?\?))?(?:\.(\d{2}|\?\?))?\z/, value) do
+      [_, year, month, day] when month != "??" and day != "??" ->
+        Enum.join([year, month, day], "-")
+
+      [_, year, month, _day] when month != "??" ->
+        Enum.join([year, month], "-")
+
+      [_, year, month] when month != "??" ->
+        Enum.join([year, month], "-")
+
+      [_, year | _rest] ->
+        year
+
+      _other ->
+        "—"
+    end
+  end
+
+  def date(_value), do: "—"
+
+  @doc "Return the badge classes for a PGN result."
+  def result_class("1-0"), do: "border-base-content/20 bg-base-100 text-base-content"
+  def result_class("0-1"), do: "border-base-content/20 bg-base-content text-base-100"
+  def result_class("1/2-1/2"), do: "border-base-300 bg-base-200 text-base-content/70"
+  def result_class(_result), do: "border-base-300 bg-base-100 text-base-content/60"
+
+  @doc "Return a PGN round label, or nil when the round is unknown."
+  def round_label(round) when round in [nil, "", "?", "-"], do: nil
+  def round_label(round), do: "Round #{round}"
+
   @doc "Return the human-readable outcome of a completed game."
   def outcome_label(:visitor_win), do: "Visitor wins"
   def outcome_label(:engine_win), do: "Engine wins"

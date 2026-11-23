@@ -22,6 +22,9 @@ defmodule ChessUIWeb.Router do
     live "/history", HistoryLive
     live "/history/:id", GameViewLive
     get "/history/:id/download", GameDownloadController, :download
+    live "/golden", GoldenLive
+    live "/golden/:id", GameViewLive, :golden
+    get "/golden/:id/download", GameDownloadController, :download_golden
   end
 
   scope "/api", ChessUIWeb.Api do

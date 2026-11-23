@@ -13,21 +13,25 @@ defmodule ChessUIWeb.GameViewLive do
 
   import ChessUIWeb.GameFormat,
     only: [
+      date: 1,
       datetime: 1,
       duration: 1,
       outcome_class: 1,
       outcome_label: 1,
+      result_class: 1,
+      round_label: 1,
       short_id: 1
     ]
 
   alias Chess.{Game, Narrator, SAN}
-  alias ChessUI.GameArchive
+  alias ChessUI.{GameArchive, GoldenBoard}
 
   @impl true
   def mount(_params, _session, socket) do
     {:ok,
      assign(socket,
        page_title: "Game",
+       golden?: false,
        record: nil,
        states: [],
        move_rows: [],
@@ -40,15 +44,19 @@ defmodule ChessUIWeb.GameViewLive do
 
   @impl true
   def handle_params(%{"id" => id}, _uri, socket) do
-    case GameArchive.get(id) do
+    golden? = socket.assigns.live_action == :golden
+    source = if golden?, do: GoldenBoard.get(id), else: GameArchive.get(id)
+
+    case source do
       {:ok, record} ->
         states = Game.replay(record.pgn.game)
         last_step = length(states) - 1
-        orientation = record.summary.player_color || :white
+        orientation = Map.get(record.summary, :player_color) || :white
 
         socket =
           socket
-          |> assign(:page_title, "Game #{short_id(record.id)}")
+          |> assign(:page_title, page_title(record, golden?))
+          |> assign(:golden?, golden?)
           |> assign(:record, %{id: record.id, summary: record.summary})
           |> assign(:states, states)
           |> assign(:last_step, last_step)
@@ -62,9 +70,12 @@ defmodule ChessUIWeb.GameViewLive do
         {:noreply,
          socket
          |> put_flash(:error, "That game could not be found.")
-         |> push_navigate(to: ~p"/history")}
+         |> push_navigate(to: if(golden?, do: ~p"/golden", else: ~p"/history"))}
     end
   end
+
+  defp page_title(record, true), do: "Golden game #{record.summary.number}"
+  defp page_title(record, false), do: "Game #{short_id(record.id)}"
 
   @impl true
   def handle_event("goto", %{"step" => step}, socket) do
@@ -106,8 +117,8 @@ defmodule ChessUIWeb.GameViewLive do
     end)
   end
 
-  defp replay_status(record, step, last_step, current_game) do
-    if step == last_step do
+  defp replay_status(record, step, last_step, current_game, golden?) do
+    if not golden? and step == last_step do
       "#{outcome_label(record.summary.outcome)} · #{String.capitalize(record.summary.termination)}"
     else
       Narrator.describe_status(current_game)
@@ -133,12 +144,33 @@ defmodule ChessUIWeb.GameViewLive do
         <header class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div class="space-y-2">
             <h1 class="text-xl font-bold tracking-tight text-base-content">
-              Game {short_id(@record.id)}
+              <%= if @golden? do %>
+                Golden game {@record.summary.number}
+              <% else %>
+                Game {short_id(@record.id)}
+              <% end %>
             </h1>
+            <p :if={@golden?} class="text-sm font-semibold text-base-content/80">
+              {@record.summary.white}
+              <span class="font-normal text-base-content/40">vs</span>
+              {@record.summary.black}
+            </p>
+            <p :if={@golden?} class="text-xs text-base-content/50">
+              {@record.summary.event} · {date(@record.summary.date)}
+            </p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
             <.link
+              :if={@golden?}
+              id="back-to-golden"
+              navigate={~p"/golden"}
+              class="inline-flex w-fit items-center gap-1.5 rounded-lg border border-base-300 bg-base-100/70 px-3.5 py-2 text-sm font-semibold text-base-content shadow-sm transition hover:bg-base-200 hover:shadow-md"
+            >
+              <.icon name="hero-arrow-left" class="size-3.5" /> Back to Golden Board
+            </.link>
+            <.link
+              :if={!@golden?}
               id="back-to-history"
               navigate={~p"/history"}
               class="inline-flex w-fit items-center gap-1.5 rounded-lg border border-base-300 bg-base-100/70 px-3.5 py-2 text-sm font-semibold text-base-content shadow-sm transition hover:bg-base-200 hover:shadow-md"
@@ -147,7 +179,12 @@ defmodule ChessUIWeb.GameViewLive do
             </.link>
             <.link
               id="download-pgn"
-              href={~p"/history/#{@record.id}/download"}
+              href={
+                if(@golden?,
+                  do: ~p"/golden/#{@record.id}/download",
+                  else: ~p"/history/#{@record.id}/download"
+                )
+              }
               download
               class="inline-flex w-fit items-center gap-1.5 rounded-lg border border-base-300 bg-base-100/70 px-3.5 py-2 text-sm font-semibold text-base-content shadow-sm transition hover:bg-base-200 hover:shadow-md"
             >
@@ -236,12 +273,65 @@ defmodule ChessUIWeb.GameViewLive do
               id="replay-status"
               class="mt-2 text-center text-sm font-semibold text-base-content/70"
             >
-              {replay_status(@record, @step, @last_step, @current_game)}
+              {replay_status(@record, @step, @last_step, @current_game, @golden?)}
             </p>
           </section>
 
           <aside class="flex min-w-0 flex-col gap-4">
-            <section class="rounded-xl border border-base-300 bg-base-100/90 p-4 shadow-sm backdrop-blur">
+            <section
+              :if={@golden?}
+              id="golden-meta"
+              class="rounded-xl border border-base-300 bg-base-100/90 p-4 shadow-sm backdrop-blur"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-base-content/50">
+                  Result
+                </h2>
+                <span class={[
+                  "rounded-full border px-2 py-0.5 font-mono text-[0.7rem] font-semibold tabular-nums",
+                  result_class(@record.summary.result)
+                ]}>
+                  {@record.summary.result}
+                </span>
+              </div>
+
+              <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+                <dt class="text-base-content/50">Event</dt>
+                <dd class="text-base-content/80">{@record.summary.event}</dd>
+                <dt class="text-base-content/50">Site</dt>
+                <dd class="text-base-content/80">{@record.summary.site}</dd>
+                <dt class="text-base-content/50">Date</dt>
+                <dd class="text-base-content/80">{date(@record.summary.date)}</dd>
+                <%= if round_label(@record.summary.round) do %>
+                  <dt class="text-base-content/50">Round</dt>
+                  <dd class="text-base-content/80">{round_label(@record.summary.round)}</dd>
+                <% end %>
+                <dt class="text-base-content/50">White</dt>
+                <dd class="font-semibold text-base-content">{@record.summary.white}</dd>
+                <dt class="text-base-content/50">Black</dt>
+                <dd class="font-semibold text-base-content">{@record.summary.black}</dd>
+                <dt class="text-base-content/50">Winner</dt>
+                <dd class="text-base-content/80">{@record.summary.winner || "Draw"}</dd>
+                <dt class="text-base-content/50">Moves</dt>
+                <dd class="text-base-content/80">{@record.summary.move_count}</dd>
+              </dl>
+
+              <p class="mt-3 border-t border-base-300/60 pt-2 text-xs leading-5 text-base-content/45">
+                Game {@record.summary.number} of 64 from <a
+                  href="https://artemlegotin.com/golden-board"
+                  target="_blank"
+                  rel="noreferrer"
+                  class="underline decoration-dotted underline-offset-2 transition hover:text-base-content/70"
+                >
+                  The Golden Board
+                </a>.
+              </p>
+            </section>
+
+            <section
+              :if={!@golden?}
+              class="rounded-xl border border-base-300 bg-base-100/90 p-4 shadow-sm backdrop-blur"
+            >
               <div class="flex items-center justify-between gap-2">
                 <h2 class="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-base-content/50">
                   Result

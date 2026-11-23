@@ -45,6 +45,10 @@ Working notes for the ChessEx UI. See `README.md` for how to run it and
 - [x] Rate limit API game creation, moves and reads; cap games, idle time and
       concurrent engine searches.
 - [x] Archive finished API games in the same PGN history, labelled `API`.
+- [x] Add the `/golden` Golden Board anthology: 64 curated games with metadata,
+      replay and individual PGN downloads.
+- [x] Read Black promotions in PGN (`b1=Q`) in `Chess.SAN` and write them in the
+      standard upper-case form.
 
 ## Next
 

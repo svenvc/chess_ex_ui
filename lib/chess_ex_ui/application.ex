@@ -14,6 +14,9 @@ defmodule ChessUI.Application do
       {Task.Supervisor, name: ChessUI.Api.TaskSupervisor},
       ChessUI.Api.RateLimit,
       ChessUI.Api.GameStore,
+      # Parse the pinned Golden Board anthology in the background so the first
+      # visit does not pay for it. The task is temporary and never restarts.
+      {Task, fn -> ChessUI.GoldenBoard.warm() end},
       # Start to serve requests, typically the last entry
       ChessUIWeb.Endpoint
     ]

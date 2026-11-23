@@ -489,6 +489,14 @@ defmodule ChessUIWeb.GameLive do
               <.icon name="hero-trophy" class="size-3.5" /> History
             </.link>
 
+            <.link
+              id="golden-link"
+              navigate={~p"/golden"}
+              class="inline-flex items-center gap-1.5 rounded-lg border border-warning/40 bg-warning/10 px-3 py-1.5 text-sm font-semibold text-warning shadow-sm transition hover:bg-warning/20 hover:shadow-md"
+            >
+              <.icon name="hero-star" class="size-3.5" /> Golden
+            </.link>
+
             <div
               id="turn-indicator"
               role="status"
