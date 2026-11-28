@@ -46,7 +46,7 @@ defmodule ChessUIWeb.GoldenLive do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} bare scroll>
-      <div class="mx-auto w-full max-w-6xl space-y-6">
+      <div class="w-full space-y-6">
         <header class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div class="space-y-2">
             <p class="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-base-content/50">
@@ -65,7 +65,7 @@ defmodule ChessUIWeb.GoldenLive do
               >
                 The Golden Board
               </a>
-              by Artem Legotin<span :if={@year_span}> ({@year_span})</span>. Use
+              by Artem Legotin<span :if={@year_span}> ({@year_span})</span>. <br /> Use
               <span class="font-semibold text-base-content/80">View</span>
               to replay a game or <span class="font-semibold text-base-content/80">PGN</span>
               to download it.

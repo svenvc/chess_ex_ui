@@ -49,7 +49,7 @@ defmodule ChessUIWeb.Layouts do
     ~H"""
     <%= if @bare do %>
       <main class={["p-3 sm:p-4", if(@scroll, do: "min-h-dvh", else: "h-dvh overflow-hidden")]}>
-        <div class={["mx-auto", if(@scroll, do: "w-full", else: "h-full max-w-[1400px]")]}>
+        <div class={["mx-auto w-full max-w-[1400px]", if(@scroll, do: "", else: "h-full")]}>
           {render_slot(@inner_block)}
         </div>
       </main>

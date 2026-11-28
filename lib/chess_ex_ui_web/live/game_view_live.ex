@@ -140,7 +140,7 @@ defmodule ChessUIWeb.GameViewLive do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} bare scroll>
-      <div class="mx-auto w-full max-w-[1400px] space-y-3">
+      <div class="w-full space-y-3">
         <header class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div class="space-y-2">
             <h1 class="text-xl font-bold tracking-tight text-base-content">
@@ -150,14 +150,6 @@ defmodule ChessUIWeb.GameViewLive do
                 Game {short_id(@record.id)}
               <% end %>
             </h1>
-            <p :if={@golden?} class="text-sm font-semibold text-base-content/80">
-              {@record.summary.white}
-              <span class="font-normal text-base-content/40">vs</span>
-              {@record.summary.black}
-            </p>
-            <p :if={@golden?} class="text-xs text-base-content/50">
-              {@record.summary.event} · {date(@record.summary.date)}
-            </p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
@@ -177,7 +169,7 @@ defmodule ChessUIWeb.GameViewLive do
               navigate={~p"/history"}
               class="inline-flex w-fit items-center gap-1.5 rounded-lg border border-base-300 bg-base-100/70 px-3.5 py-2 text-sm font-semibold text-base-content shadow-sm transition hover:bg-base-200 hover:shadow-md"
             >
-              <.icon name="hero-arrow-left" class="size-3.5" /> Back to history
+              <.icon name="hero-arrow-left" class="size-3.5" /> Back to Hall of fame
             </.link>
             <.link
               id="download-pgn"
