@@ -20,6 +20,7 @@ defmodule ChessUI.SystemInfoTest do
                :application_version,
                :config_environment,
                :elixir_version,
+               :engine_version,
                :erlang_otp_version,
                :erts_version,
                :memory,

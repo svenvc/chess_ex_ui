@@ -36,6 +36,14 @@ defmodule ChessUI.SystemInfo do
   def application_version, do: "#{Application.spec(@application, :vsn)}"
 
   @doc """
+  Returns the chess_ex engine version as a string.
+
+  The value comes from the `:vsn` entry of the application specification and is
+  `""` when the application is not loaded.
+  """
+  def engine_version, do: "#{Application.spec(:chess_ex, :vsn)}"
+
+  @doc """
   Returns the configured environment as a string.
 
   The environment is read from the `:config_env` application key, which
@@ -149,6 +157,7 @@ defmodule ChessUI.SystemInfo do
 
     * `:application` — see `application/0`
     * `:application_version` — see `application_version/0`
+    * `:engine_version` — see `engine_version/0`
     * `:config_environment` — see `config_environment/0`
     * `:elixir_version` — see `elixir_version/0`
     * `:erlang_otp_version` — see `erlang_otp_version/0`
@@ -167,6 +176,7 @@ defmodule ChessUI.SystemInfo do
     %{
       application: application(),
       application_version: application_version(),
+      engine_version: engine_version(),
       config_environment: config_environment(),
       elixir_version: elixir_version(),
       erlang_otp_version: erlang_otp_version(),

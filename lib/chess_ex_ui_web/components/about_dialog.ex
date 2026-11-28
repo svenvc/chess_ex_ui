@@ -13,6 +13,7 @@ defmodule ChessUIWeb.AboutDialog do
   @labels %{
     application: "Application",
     application_version: "Version",
+    engine_version: "Engine Version",
     config_environment: "Environment",
     elixir_version: "Elixir",
     erlang_otp_version: "Erlang/OTP",
@@ -21,6 +22,10 @@ defmodule ChessUIWeb.AboutDialog do
     memory: "Memory"
   }
 
+  @keys ~w(application application_version engine_version config_environment elixir_version erlang_otp_version erts_version uptime memory)a
+
+  def keys, do: @keys
+
   attr :info, :map, required: true, doc: "the runtime details to show in the table"
 
   attr :on_close, :string,
@@ -28,8 +33,6 @@ defmodule ChessUIWeb.AboutDialog do
     doc: "the event sent when the dialog is dismissed"
 
   def about(assigns) do
-    assigns = assign(assigns, :rows, Enum.sort(assigns.info))
-
     ~H"""
     <div
       id="about-dialog"
@@ -122,7 +125,7 @@ defmodule ChessUIWeb.AboutDialog do
           <table id="system-info" class="mt-2 w-full border-collapse text-xs">
             <tbody>
               <tr
-                :for={{key, value} <- @rows}
+                :for={key <- keys()}
                 id={"system-info-#{key}"}
                 class="border-t border-base-300/60 first:border-t-0"
               >
@@ -133,7 +136,7 @@ defmodule ChessUIWeb.AboutDialog do
                   {label(key)}
                 </th>
                 <td class="break-words py-1.5 align-top font-mono text-base-content">
-                  {value || "unknown"}
+                  {Map.get(@info, key, "unknown")}
                 </td>
               </tr>
             </tbody>
