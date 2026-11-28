@@ -52,7 +52,9 @@ defmodule ChessUIWeb.GoldenLive do
             <p class="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-base-content/50">
               Curated anthology
             </p>
-            <h1 class="text-2xl font-semibold tracking-tight text-base-content">The Golden Board</h1>
+            <h1 class="text-2xl font-semibold tracking-tight text-base-content">
+              The Golden Board
+            </h1>
             <p class="max-w-2xl text-sm leading-6 text-base-content/60">
               64 beautiful games from
               <a
@@ -71,9 +73,12 @@ defmodule ChessUIWeb.GoldenLive do
           </div>
 
           <div class="flex shrink-0 flex-wrap items-center gap-2">
+            <Layouts.theme_toggle />
+
             <.link
               id="golden-history"
               navigate={~p"/history"}
+              title="History of completed games"
               class="inline-flex w-fit items-center gap-1.5 rounded-lg border border-base-300 bg-base-100/70 px-3.5 py-2 text-sm font-semibold text-base-content shadow-sm transition hover:bg-base-200 hover:shadow-md"
             >
               <.icon name="hero-trophy" class="size-3.5" /> Hall of fame
@@ -81,9 +86,10 @@ defmodule ChessUIWeb.GoldenLive do
             <.link
               id="golden-play"
               navigate={~p"/"}
+              title="Play a game"
               class="inline-flex w-fit items-center gap-1.5 rounded-lg bg-base-content px-3.5 py-2 text-sm font-semibold text-base-100 shadow-sm transition hover:bg-base-content/85 hover:shadow-md"
             >
-              <.icon name="hero-play" class="size-3.5" /> Play a game
+              <.icon name="hero-play" class="size-3.5" /> Play
             </.link>
           </div>
         </header>

@@ -56,9 +56,12 @@ defmodule ChessUIWeb.HistoryLive do
           </div>
 
           <div class="flex shrink-0 flex-wrap items-center gap-2">
+            <Layouts.theme_toggle />
+
             <.link
               id="history-golden"
               navigate={~p"/golden"}
+              title="64 beatiful games"
               class="inline-flex w-fit items-center gap-1.5 rounded-lg border border-warning/40 bg-warning/10 px-3.5 py-2 text-sm font-semibold text-warning shadow-sm transition hover:bg-warning/20 hover:shadow-md"
             >
               <.icon name="hero-star" class="size-3.5" /> Golden
@@ -66,9 +69,10 @@ defmodule ChessUIWeb.HistoryLive do
             <.link
               id="history-play"
               navigate={~p"/"}
+              title="Play a game"
               class="inline-flex w-fit items-center gap-1.5 rounded-lg bg-base-content px-3.5 py-2 text-sm font-semibold text-base-100 shadow-sm transition hover:bg-base-content/85 hover:shadow-md"
             >
-              <.icon name="hero-play" class="size-3.5" /> Play a game
+              <.icon name="hero-play" class="size-3.5" /> Play
             </.link>
           </div>
         </header>

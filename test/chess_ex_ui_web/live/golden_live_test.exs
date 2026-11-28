@@ -17,6 +17,7 @@ defmodule ChessUIWeb.GoldenLiveTest do
     assert has_element?(view, "#stat-draws", "9")
     assert has_element?(view, "#golden-play[href='/']")
     assert has_element?(view, "#golden-history[href='/history']")
+    assert has_element?(view, "#theme-toggle")
 
     document = LazyHTML.from_fragment(html)
 
@@ -68,6 +69,7 @@ defmodule ChessUIWeb.GoldenLiveTest do
     refute has_element?(view, "#golden-meta", "Duration")
 
     assert has_element?(view, "#back-to-golden[href='/golden']")
+    assert has_element?(view, "#theme-toggle")
     refute has_element?(view, "#back-to-history")
 
     assert has_element?(

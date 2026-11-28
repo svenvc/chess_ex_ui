@@ -161,6 +161,8 @@ defmodule ChessUIWeb.GameViewLive do
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
+            <Layouts.theme_toggle />
+
             <.link
               :if={@golden?}
               id="back-to-golden"

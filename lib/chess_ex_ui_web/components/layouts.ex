@@ -75,7 +75,7 @@ defmodule ChessUIWeb.Layouts do
           >
             History
           </.link>
-          <.theme_toggle />
+          <.theme_toggle align={:right} />
         </nav>
       </header>
 
@@ -133,40 +133,88 @@ defmodule ChessUIWeb.Layouts do
     """
   end
 
-  @doc """
-  Provides dark vs light theme toggle based on themes defined in app.css.
+  @theme_options [
+    %{value: "system", label: "System", icon: "hero-computer-desktop"},
+    %{value: "light", label: "Light", icon: "hero-sun"},
+    %{value: "dark", label: "Dark", icon: "hero-moon"}
+  ]
 
-  See <head> in root.html.heex which applies the theme before page load.
+  attr :align, :atom,
+    default: :left,
+    values: [:left, :right],
+    doc: "which edge of the trigger the menu aligns to"
+
+  @doc """
+  Provides a dark / light / system theme menu based on the themes defined in
+  app.css.
+
+  The selection is client-side only: the buttons dispatch `phx:set-theme`,
+  which the script in root.html.heex turns into a `localStorage` entry and a
+  `data-theme` attribute on `<html>`. See that script for the boot-time theme.
   """
   def theme_toggle(assigns) do
     ~H"""
-    <div class="card relative flex flex-row items-center border-2 border-base-300 bg-base-300 rounded-full">
-      <div class="absolute w-1/3 h-full rounded-full border-1 border-base-200 bg-base-100 brightness-200 left-0 [[data-theme=light]_&]:left-1/3 [[data-theme=dark]_&]:left-2/3 transition-[left]" />
-
+    <div
+      id="theme-menu"
+      class="relative"
+      phx-click-away={close_theme_menu()}
+      phx-window-keydown={close_theme_menu()}
+      phx-key="Escape"
+    >
       <button
-        class="flex p-2 cursor-pointer w-1/3"
-        phx-click={JS.dispatch("phx:set-theme")}
-        data-phx-theme="system"
+        id="theme-toggle"
+        type="button"
+        title="Theme"
+        aria-label="Theme"
+        aria-haspopup="menu"
+        aria-expanded="false"
+        phx-click={
+          JS.toggle_class("hidden", to: "#theme-options")
+          |> JS.toggle_attribute({"aria-expanded", "true", "false"}, to: "#theme-toggle")
+        }
+        class="inline-flex size-8 items-center justify-center rounded-lg border border-base-300 bg-base-100/70 text-base-content/60 shadow-sm transition hover:bg-base-200 hover:text-base-content focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
-        <.icon name="hero-computer-desktop-micro" class="size-4 opacity-75 hover:opacity-100" />
+        <.icon name="hero-computer-desktop" class="theme-icon theme-icon-system size-4" />
+        <.icon name="hero-sun" class="theme-icon theme-icon-light size-4" />
+        <.icon name="hero-moon" class="theme-icon theme-icon-dark size-4" />
       </button>
 
-      <button
-        class="flex p-2 cursor-pointer w-1/3"
-        phx-click={JS.dispatch("phx:set-theme")}
-        data-phx-theme="light"
+      <div
+        id="theme-options"
+        role="menu"
+        aria-label="Theme"
+        class={[
+          "absolute top-full z-50 mt-2 hidden w-40 overflow-hidden rounded-xl border border-base-300 bg-base-100 p-1 shadow-xl",
+          if(@align == :right, do: "right-0", else: "left-0")
+        ]}
       >
-        <.icon name="hero-sun-micro" class="size-4 opacity-75 hover:opacity-100" />
-      </button>
-
-      <button
-        class="flex p-2 cursor-pointer w-1/3"
-        phx-click={JS.dispatch("phx:set-theme")}
-        data-phx-theme="dark"
-      >
-        <.icon name="hero-moon-micro" class="size-4 opacity-75 hover:opacity-100" />
-      </button>
+        <button
+          :for={option <- theme_options()}
+          id={"theme-option-#{option.value}"}
+          type="button"
+          role="menuitem"
+          data-phx-theme={option.value}
+          data-theme-option={option.value}
+          phx-click={
+            JS.dispatch("phx:set-theme")
+            |> JS.add_class("hidden", to: "#theme-options")
+            |> JS.set_attribute({"aria-expanded", "false"}, to: "#theme-toggle")
+            |> JS.focus(to: "#theme-toggle")
+          }
+          class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm font-medium text-base-content/70 transition hover:bg-base-200 hover:text-base-content focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <.icon name={option.icon} class="size-4 text-base-content/50" />
+          {option.label}
+        </button>
+      </div>
     </div>
     """
+  end
+
+  defp theme_options, do: @theme_options
+
+  defp close_theme_menu do
+    JS.add_class("hidden", to: "#theme-options")
+    |> JS.set_attribute({"aria-expanded", "false"}, to: "#theme-toggle")
   end
 end

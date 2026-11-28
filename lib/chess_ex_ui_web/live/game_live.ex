@@ -446,28 +446,33 @@ defmodule ChessUIWeb.GameLive do
           </button>
 
           <div class="flex flex-wrap items-center gap-2">
+            <Layouts.theme_toggle />
+
             <button
               id="new-game"
               type="button"
               phx-click="new_game"
+              title="New game"
               class="inline-flex items-center gap-1.5 rounded-lg bg-base-content px-3 py-1.5 text-sm font-semibold text-base-100 shadow-sm transition hover:bg-base-content/85 hover:shadow-md"
             >
-              <.icon name="hero-arrow-path" class="size-3.5" /> New game
+              <.icon name="hero-arrow-path" class="size-3.5" /> New
             </button>
 
             <button
               id="switch-sides"
               type="button"
               phx-click="switch_sides"
+              title="Switch sides"
               class="inline-flex items-center gap-1.5 rounded-lg border border-base-300 bg-base-100/70 px-3 py-1.5 text-sm font-semibold text-base-content shadow-sm transition hover:bg-base-200 hover:shadow-md"
             >
-              <.icon name="hero-arrows-right-left" class="size-3.5" /> Switch sides
+              <.icon name="hero-arrows-right-left" class="size-3.5" /> Switch
             </button>
 
             <button
               id="resign"
               type="button"
               phx-click="resign"
+              title="Resign game"
               disabled={game_over?(@game, @resigned_by)}
               class={[
                 "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-semibold transition",
@@ -484,6 +489,7 @@ defmodule ChessUIWeb.GameLive do
             <.link
               id="history-link"
               navigate={~p"/history"}
+              title="History of completed games"
               class="inline-flex items-center gap-1.5 rounded-lg border border-base-300 bg-base-100/70 px-3 py-1.5 text-sm font-semibold text-base-content shadow-sm transition hover:bg-base-200 hover:shadow-md"
             >
               <.icon name="hero-trophy" class="size-3.5" /> History
@@ -492,6 +498,7 @@ defmodule ChessUIWeb.GameLive do
             <.link
               id="golden-link"
               navigate={~p"/golden"}
+              title="64 beautiful games"
               class="inline-flex items-center gap-1.5 rounded-lg border border-warning/40 bg-warning/10 px-3 py-1.5 text-sm font-semibold text-warning shadow-sm transition hover:bg-warning/20 hover:shadow-md"
             >
               <.icon name="hero-star" class="size-3.5" /> Golden

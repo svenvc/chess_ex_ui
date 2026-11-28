@@ -99,6 +99,26 @@
 /* Use the data attribute for dark mode  */
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
+/* Mark the active theme in the theme menu. "system" removes data-theme, so
+   the absence of the attribute is what selects it. */
+html:not([data-theme]) [data-theme-option="system"],
+html[data-theme="light"] [data-theme-option="light"],
+html[data-theme="dark"] [data-theme-option="dark"] {
+  background-color: var(--color-base-300);
+  color: var(--color-base-content);
+}
+
+/* Show the trigger icon that matches the active theme. */
+.theme-icon {
+  display: none;
+}
+
+html:not([data-theme]) .theme-icon-system,
+html[data-theme="light"] .theme-icon-light,
+html[data-theme="dark"] .theme-icon-dark {
+  display: inline-block;
+}
+
 /* Make LiveView wrapper divs transparent for layout */
 [data-phx-session], [data-phx-teleported-src] { display: contents }
 

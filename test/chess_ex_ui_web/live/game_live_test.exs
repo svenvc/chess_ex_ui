@@ -12,6 +12,17 @@ defmodule ChessUIWeb.GameLiveTest do
     assert has_element?(view, "#golden-link[href='/golden']")
   end
 
+  test "offers the system, light and dark themes", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/")
+
+    assert has_element?(view, "#theme-toggle[aria-haspopup='menu']")
+    assert has_element?(view, "#theme-options[role='menu']")
+
+    assert has_element?(view, "#theme-option-system[data-phx-theme='system']")
+    assert has_element?(view, "#theme-option-light[data-phx-theme='light']")
+    assert has_element?(view, "#theme-option-dark[data-phx-theme='dark']")
+  end
+
   test "renders the board, coordinates and empty panels", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/game")
 

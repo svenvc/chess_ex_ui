@@ -38,6 +38,7 @@ defmodule ChessUIWeb.HistoryLiveTest do
     assert has_element?(view, "#stat-total", "0")
     assert has_element?(view, "#history-play")
     assert has_element?(view, "#history-golden[href='/golden']")
+    assert has_element?(view, "#theme-toggle")
     refute has_element?(view, "#nav-history")
   end
 
@@ -129,6 +130,7 @@ defmodule ChessUIWeb.HistoryLiveTest do
     {:ok, view, _html} = live(conn, ~p"/history/#{id}")
 
     assert has_element?(view, "#board[data-orientation='white']")
+    assert has_element?(view, "#theme-toggle")
     refute has_element?(view, "#nav-history")
     assert has_element?(view, "#replay-step", "Move 4 of 4")
     assert has_element?(view, "#replay-status", "Engine wins")
