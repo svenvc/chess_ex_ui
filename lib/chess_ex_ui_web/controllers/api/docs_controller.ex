@@ -20,12 +20,14 @@ defmodule ChessUIWeb.Api.DocsController do
     rate_limit = Config.get(:rate_limit)
     {create_limit, create_window} = Map.fetch!(rate_limit, :create)
     {move_limit, move_window} = Map.fetch!(rate_limit, :move)
+    host = host()
 
     """
     Chess Ex API
     ============
 
-    Anonymous, no signup. Successful game responses are text/plain FEN.
+    Play a chess games against the chess_ex engine, anonymous, no signup.
+    Successful game responses are text/plain FEN.
     Extra state is in X-Chess-* response headers.
 
     POST /api/games[?color=white|black]
@@ -40,7 +42,6 @@ defmodule ChessUIWeb.Api.DocsController do
       Body: a move for your side, or empty for the engine's move.
       Moves may be SAN (e4, Nf3, O-O, exd5, e8=Q) or UCI (e2e4, e7e8q).
       The body is plain text; no content type is required.
-      JSON request bodies are not supported and are rejected with 415.
       A body of "resign" resigns your side; chess has no SAN for resignation.
       200 OK, body: FEN.
       404 Not Found, 409 Conflict for a wrong turn or a finished game,
@@ -48,10 +49,10 @@ defmodule ChessUIWeb.Api.DocsController do
 
     Example:
 
-      curl -i -X POST http://localhost:4000/api/games
-      curl -i http://localhost:4000/api/games/{id}
-      curl -i -X POST --data 'e4' http://localhost:4000/api/games/{id}/move
-      curl -i -X POST http://localhost:4000/api/games/{id}/move
+      curl -i -X POST #{host}/api/games
+      curl -i #{host}/api/games/{id}
+      curl -i -X POST --data 'e4' #{host}/api/games/{id}/move
+      curl -i -X POST #{host}/api/games/{id}/move
 
     Headers on a game response include:
 
@@ -61,19 +62,32 @@ defmodule ChessUIWeb.Api.DocsController do
       X-Chess-Recorded-Game.
 
     Games live in memory for #{ttl} seconds after the last request (at most
-    #{max_age} seconds from creation) and are lost when the application
-    restarts. At most #{max_games} games are kept. Finished games are archived
-    at /history.
+    #{max_age} seconds from creation) and are lost when the application restarts.
+    At most #{max_games} games are kept. Finished games are archived at /history.
 
-    Rate limits per client address: #{create_limit} game creations per
-    #{create_window}s and #{move_limit} move requests per #{move_window}s.
+    Rate limits per client address: #{create_limit} game creations per #{create_window}s and #{move_limit} moves per #{move_window}s.
     A limited request gets 429 with Retry-After.
 
     Errors are text/plain. Unknown API paths return 404, wrong methods 405 and
     malformed bodies 400, all as plain text, not Phoenix HTML pages.
-    JSON request bodies return 415.
+    JSON request bodies are not supported and are rejected with 415.
 
     Promotion without a piece in UCI notation defaults to a queen.
     """
+  end
+
+  @doc """
+  When PHX_HOST is set explicitly, we assume it is a named HTTPS endpoint.
+  When PHX_HOST is not set, we assume it a HTTP localhost:port endpoint.
+  """
+  def host() do
+    host = System.get_env("PHX_HOST")
+
+    if host do
+      "https://#{host}"
+    else
+      port = System.get_env("PORT", "4000")
+      "http://localhost:#{port}"
+    end
   end
 end
