@@ -435,10 +435,11 @@ defmodule ChessUIWeb.GameLive do
             id="about-title"
             type="button"
             phx-click="open_about"
-            title="About Chess Ex Web UI"
+            phx-blur={JS.remove_attribute("data-focus-restored")}
+            title="About Chess Ex"
             class="group inline-flex min-w-0 items-center gap-1.5 rounded-lg text-xl font-bold tracking-tight text-base-content transition hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            Chess Ex Web UI
+            Chess Ex
             <.icon
               name="hero-information-circle"
               class="size-4 text-base-content/30 transition group-hover:text-primary/70"

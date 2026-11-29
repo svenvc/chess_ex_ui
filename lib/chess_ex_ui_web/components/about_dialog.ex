@@ -39,7 +39,10 @@ defmodule ChessUIWeb.AboutDialog do
       class="fixed inset-0 z-50 flex items-center justify-center p-4"
       phx-window-keydown={@on_close}
       phx-key="Escape"
-      phx-remove={JS.focus(to: "#about-title")}
+      phx-remove={
+        JS.set_attribute({"data-focus-restored", ""}, to: "#about-title")
+        |> JS.focus(to: "#about-title")
+      }
     >
       <button
         id="about-backdrop"
@@ -61,7 +64,7 @@ defmodule ChessUIWeb.AboutDialog do
         <header class="flex items-start justify-between gap-4 border-b border-base-300/70 px-5 py-4">
           <div class="min-w-0">
             <h2 id="about-heading" class="text-lg font-semibold tracking-tight text-base-content">
-              About Chess Ex Web UI
+              About Chess Ex
             </h2>
             <p class="mt-0.5 text-xs text-base-content/50">
               A Phoenix LiveView front end for the pure Elixir ChessEx engine.
@@ -82,39 +85,64 @@ defmodule ChessUIWeb.AboutDialog do
         <div class="min-h-0 flex-1 overflow-y-auto px-5 py-4">
           <div class="space-y-3 text-sm leading-6 text-base-content/80">
             <p>
-              For more information, see <.link
-                href="https://git.stfx.eu/sven/chess_ex_ui"
-                target="_blank"
-                rel="noreferrer"
-                class="font-medium text-primary underline decoration-primary/30 underline-offset-2 transition hover:decoration-primary"
-              >
-                ChessExUI
-              </.link>, <.link
-                href="https://git.stfx.eu/sven/chess_ex"
-                target="_blank"
-                rel="noreferrer"
-                class="font-medium text-primary underline decoration-primary/30 underline-offset-2 transition hover:decoration-primary"
-              >
-                ChessEx
-              </.link>,
-              <.link
-                href="https://www.phoenixframework.org"
-                target="_blank"
-                rel="noreferrer"
-                class="font-medium text-primary underline decoration-primary/30 underline-offset-2 transition hover:decoration-primary"
-              >
-                Phoenix LiveView
-              </.link>
-              and the
-              <.link
-                href="https://lichess.org"
-                target="_blank"
-                rel="noreferrer"
-                class="font-medium text-primary underline decoration-primary/30 underline-offset-2 transition hover:decoration-primary"
-              >
-                lichess
-              </.link>
-              board and piece assets.
+              For more information, see
+              <ul>
+                <li>
+                  <.link
+                    href="https://git.stfx.eu/sven/chess_ex_ui"
+                    target="_blank"
+                    rel="noreferrer"
+                    class="font-medium text-primary underline decoration-primary/30 underline-offset-2 transition hover:decoration-primary"
+                  >
+                    ChessExUI
+                  </.link>
+                  the web app project
+                </li>
+                <li>
+                  <.link
+                    href="https://git.stfx.eu/sven/chess_ex"
+                    target="_blank"
+                    rel="noreferrer"
+                    class="font-medium text-primary underline decoration-primary/30 underline-offset-2 transition hover:decoration-primary"
+                  >
+                    ChessEx
+                  </.link>
+                  the engine project
+                </li>
+                <li>
+                  <.link
+                    href="https://www.phoenixframework.org"
+                    target="_blank"
+                    rel="noreferrer"
+                    class="font-medium text-primary underline decoration-primary/30 underline-offset-2 transition hover:decoration-primary"
+                  >
+                    Phoenix LiveView
+                  </.link>
+                  the web app framework
+                </li>
+                <li>
+                  <.link
+                    href="https://lichess.org"
+                    target="_blank"
+                    rel="noreferrer"
+                    class="font-medium text-primary underline decoration-primary/30 underline-offset-2 transition hover:decoration-primary"
+                  >
+                    Lichess
+                  </.link>
+                  the board and piece assets
+                </li>
+                <li>
+                  <.link
+                    href="https://artemlegotin.com/golden-board"
+                    target="_blank"
+                    rel="noreferrer"
+                    class="font-medium text-primary underline decoration-primary/30 underline-offset-2 transition hover:decoration-primary"
+                  >
+                    The Golden Board
+                  </.link>
+                  the 64 beautiful games
+                </li>
+              </ul>
             </p>
           </div>
 

@@ -64,7 +64,7 @@ defmodule ChessUIWeb.HistoryLive do
               title="64 beatiful games"
               class="inline-flex w-fit items-center gap-1.5 rounded-lg border border-warning/40 bg-warning/10 px-3.5 py-2 text-sm font-semibold text-warning shadow-sm transition hover:bg-warning/20 hover:shadow-md"
             >
-              <.icon name="hero-star" class="size-3.5" /> Golden
+              <.icon name="hero-star" class="size-3.5" /> Golden board
             </.link>
             <.link
               id="history-play"
