@@ -67,7 +67,7 @@ defmodule ChessUIWeb.AboutDialog do
               About Chess Ex
             </h2>
             <p class="mt-0.5 text-xs text-base-content/50">
-              A Phoenix LiveView front end for the pure Elixir ChessEx engine.
+              A Phoenix LiveView front end for the pure Elixir ChessEx engine
             </p>
           </div>
 
@@ -82,10 +82,9 @@ defmodule ChessUIWeb.AboutDialog do
           </button>
         </header>
 
-        <div class="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+        <div class="min-h-0 flex-1 overflow-y-auto px-5 pt-1 pb-4">
           <div class="space-y-3 text-sm leading-6 text-base-content/80">
             <p>
-              For more information, see
               <ul>
                 <li>
                   <.link
@@ -141,6 +140,17 @@ defmodule ChessUIWeb.AboutDialog do
                     The Golden Board
                   </.link>
                   the 64 beautiful games
+                </li>
+                <li>
+                  <.link
+                    href="/api"
+                    target="_blank"
+                    rel="noreferrer"
+                    class="font-medium text-primary underline decoration-primary/30 underline-offset-2 transition hover:decoration-primary"
+                  >
+                    API
+                  </.link>
+                  anonymous, plain text REST API
                 </li>
               </ul>
             </p>

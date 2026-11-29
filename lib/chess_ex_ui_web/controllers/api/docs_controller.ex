@@ -23,10 +23,9 @@ defmodule ChessUIWeb.Api.DocsController do
     host = host()
 
     """
-    Chess Ex API
-    ============
+    Chess Ex API - #{host}/api
 
-    Play a chess games against the chess_ex engine, anonymous, no signup.
+    Play a chess game against the chess_ex engine, anonymous, no signup.
     Successful game responses are text/plain FEN.
     Extra state is in X-Chess-* response headers.
 
