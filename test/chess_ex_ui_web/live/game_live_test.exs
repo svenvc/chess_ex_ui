@@ -173,7 +173,7 @@ defmodule ChessUIWeb.GameLiveTest do
 
       assert has_element?(view, "#about-dialog")
       assert has_element?(view, "#about-panel[role='dialog'][aria-modal='true']")
-      assert has_element?(view, "#about-heading", "About Chess Ex Web UI")
+      assert has_element?(view, "#about-heading", "About Chess Ex")
       assert has_element?(view, "#about-panel a[href='https://git.stfx.eu/sven/chess_ex_ui']")
       assert has_element?(view, "#about-panel a[href='https://git.stfx.eu/sven/chess_ex']")
       assert has_element?(view, "#about-panel a[href='https://www.phoenixframework.org']")
