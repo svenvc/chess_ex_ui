@@ -11,10 +11,10 @@ config :chess_ex_ui,
   namespace: ChessUI,
   generators: [timestamp_type: :utc_datetime]
 
-# The engine plays a full 4-ply search and uses the opening book when the
-# position is known. See `ChessUI.Engine`.
+# The engine searches up to 4 plies within a 5 second budget and uses the
+# opening book when the position is known. See `ChessUI.Engine`.
 config :chess_ex_ui,
-  engine_options: [strategy: :search, depth: 4, book: true],
+  engine_options: [strategy: :search, depth: 4, book: true, budget_ms: 5_000],
   engine_min_think_ms: 400
 
 # Completed games are stored as PGN files. The directory is resolved at

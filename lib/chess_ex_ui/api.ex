@@ -144,17 +144,28 @@ defmodule ChessUI.Api do
         Engine.play(game)
       end)
 
-    case Task.yield(task, timeout) do
+    case Task.yield(task, timeout) || Task.shutdown(task, :brutal_kill) do
       {:ok, result} ->
         result
 
       {:exit, reason} ->
-        {:error, {:engine, reason}}
+        Logger.error("The engine search failed: #{inspect(reason)}")
+        fallback_move(game)
 
       nil ->
-        Task.shutdown(task, :brutal_kill)
-        {:error, :timeout}
+        Logger.warning("The engine search timed out after #{timeout} ms")
+        fallback_move(game)
     end
+  end
+
+  # The engine bounds its own search, so this is a safety net for a bug or a
+  # truly stuck search. A cheap one-ply move keeps the game moving.
+  defp fallback_move(game) do
+    Chess.Engine.play(game, strategy: :best, randomize: false)
+  rescue
+    error ->
+      Logger.error("The engine fallback failed: #{Exception.message(error)}")
+      {:error, {:engine, error}}
   end
 
   ## Archive

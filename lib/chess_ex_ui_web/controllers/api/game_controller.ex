@@ -139,11 +139,7 @@ defmodule ChessUIWeb.Api.GameController do
   defp read_text_body(conn) do
     case conn.body_params do
       %Plug.Conn.Unfetched{} ->
-        case read_body(conn, length: 1_000_000, read_length: 64_000) do
-          {:ok, body, conn} -> {body, conn}
-          {:more, _body, conn} -> {:too_large, conn}
-          {:error, _reason} -> {:bad_request, conn}
-        end
+        read_raw_body(conn)
 
       %{} = params ->
         case params["move"] do
@@ -151,18 +147,33 @@ defmodule ChessUIWeb.Api.GameController do
             {move, conn}
 
           _other ->
-            # `curl --data 'e4'` without a content type is form-encoded and
-            # arrives as `%{"e4" => ""}`. Treat a single valueless field as the
-            # move token so the obvious command line works.
             case Map.to_list(params) do
-              [] -> {"", conn}
-              [{move, value}] when is_binary(move) and value in ["", nil] -> {move, conn}
-              _other -> {:bad_request, conn}
+              [] ->
+                # Without a content type Plug.Parsers leaves `body_params`
+                # empty without reading the body, so read the raw text now.
+                read_raw_body(conn)
+
+              # `curl --data 'e4'` is form-encoded and arrives as
+              # `%{"e4" => ""}`. Treat a single valueless field as the move
+              # token so the obvious command line works.
+              [{move, value}] when is_binary(move) and value in ["", nil] ->
+                {move, conn}
+
+              _other ->
+                {:bad_request, conn}
             end
         end
 
       _other ->
-        {"", conn}
+        read_raw_body(conn)
+    end
+  end
+
+  defp read_raw_body(conn) do
+    case read_body(conn, length: 1_000_000, read_length: 64_000) do
+      {:ok, body, conn} -> {body, conn}
+      {:more, _body, conn} -> {:too_large, conn}
+      {:error, _reason} -> {:bad_request, conn}
     end
   end
 end

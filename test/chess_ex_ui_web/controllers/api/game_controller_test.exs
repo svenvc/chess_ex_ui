@@ -1,6 +1,8 @@
 defmodule ChessUIWeb.Api.GameControllerTest do
   use ChessUIWeb.ConnCase, async: false
 
+  import ExUnit.CaptureLog
+
   alias ChessUI.Api.{Config, GameStore, RateLimit}
   alias ChessUI.GameArchive
 
@@ -98,6 +100,18 @@ defmodule ChessUIWeb.Api.GameControllerTest do
     assert get_resp_header(conn, "x-chess-last-move") == ["e4"]
   end
 
+  test "reads a move body without a content type", %{conn: conn} do
+    {_conn, id} = create_game(conn)
+
+    conn =
+      Plug.Test.conn(:post, "/api/games/#{id}/move", "e4")
+      |> ChessUIWeb.Endpoint.call(ChessUIWeb.Endpoint.init([]))
+
+    assert conn.status == 200
+    assert get_resp_header(conn, "x-chess-last-move") == ["e4"]
+    assert get_resp_header(conn, "x-chess-ply") == ["1"]
+  end
+
   test "rejects a body with no move", %{conn: conn} do
     {_conn, id} = create_game(conn)
 
@@ -117,6 +131,29 @@ defmodule ChessUIWeb.Api.GameControllerTest do
     assert get_resp_header(conn, "x-chess-your-turn") == ["true"]
     assert get_resp_header(conn, "x-chess-ply") == ["1"]
     assert get_resp_header(conn, "x-chess-last-move") != [""]
+  end
+
+  test "falls back to a legal move when the engine times out", %{conn: conn} do
+    Application.put_env(
+      :chess_ex_ui,
+      :api,
+      Keyword.merge(Config.all(), engine_timeout_ms: 20)
+    )
+
+    Application.put_env(:chess_ex_ui, :engine, ChessUI.TestEngine)
+
+    {_conn, id} = create_game(conn, "?color=black")
+
+    log =
+      capture_log(fn ->
+        conn = post(conn, "/api/games/#{id}/move")
+
+        assert conn.status == 200
+        assert get_resp_header(conn, "x-chess-ply") == ["1"]
+        assert get_resp_header(conn, "x-chess-last-move") != [""]
+      end)
+
+    assert log =~ "timed out"
   end
 
   test "rejects an empty move on the player's turn", %{conn: conn} do

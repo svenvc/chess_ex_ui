@@ -42,6 +42,8 @@ defmodule ChessUIWeb.Api.DocsController do
       Moves may be SAN (e4, Nf3, O-O, exd5, e8=Q) or UCI (e2e4, e7e8q).
       The body is plain text; no content type is required.
       A body of "resign" resigns your side; chess has no SAN for resignation.
+      The engine searches within a time budget, so a complex position may
+      play a slightly shallower move instead of timing out.
       200 OK, body: FEN.
       404 Not Found, 409 Conflict for a wrong turn or a finished game,
       422 Unprocessable Entity for an illegal or ambiguous move.

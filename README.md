@@ -49,9 +49,10 @@ Completed games are written to `var/games/` by default. Set
 
 ## Playing
 
-- You play White by default. The engine answers with a 4-ply search and uses the
-  opening book when the position is known; it thinks in the background while
-  the turn indicator shows the progress.
+- You play White by default. The engine searches up to 4 plies within a 5 second
+  budget and uses the opening book when the position is known; it thinks in the
+  background while the turn indicator shows the progress. A complex position may
+  play a slightly shallower move rather than keep the game waiting.
 - Click a piece and then a highlighted legal target. Clicking another own
   piece changes the selection; clicking the selected square clears it.
 - The selected square, legal destinations, capture targets and the last move
@@ -93,8 +94,9 @@ successful game response is a FEN; `X-Chess-*` headers carry the side to move,
 the player's color, the result, the last move and the archive id. Moves may be
 SAN (`e4`, `Nf3`, `O-O`, `e8=Q`) or UCI (`e2e4`, `e7e8q`). The move is plain
 text in the body; no content type is required. An empty move body asks the
-engine to move; a body of `resign` resigns. JSON request bodies are not
-supported and are rejected with `415`.
+engine to move; a body of `resign` resigns. The engine search is time-bounded,
+so a complex position may play a shallower move rather than time out. JSON
+request bodies are not supported and are rejected with `415`.
 
 Errors are also plain text: unknown API paths, malformed bodies and unexpected
 failures do not return a Phoenix HTML page.
