@@ -42,6 +42,13 @@ defmodule ChessUIWeb.HistoryLiveTest do
     refute has_element?(view, "#nav-history")
   end
 
+  test "does not enable cross-origin reads for the history page", %{conn: conn} do
+    conn = get(conn, ~p"/history")
+
+    assert html_response(conn, 200)
+    assert get_resp_header(conn, "access-control-allow-origin") == []
+  end
+
   test "lists completed games newest first with stats", %{conn: conn, dir: dir} do
     older =
       save_game(GameFixtures.fools_mate(), %{
@@ -111,12 +118,16 @@ defmodule ChessUIWeb.HistoryLiveTest do
     assert get_resp_header(conn, "content-type") |> hd() =~ "application/x-chess-pgn"
     assert get_resp_header(conn, "content-disposition") |> hd() =~ "attachment"
     assert get_resp_header(conn, "content-disposition") |> hd() =~ "chess-ex-#{id}.pgn"
+    assert get_resp_header(conn, "access-control-allow-origin") == ["*"]
+
+    assert get_resp_header(conn, "access-control-expose-headers") == ["content-disposition"]
   end
 
   test "returns 404 for an unknown download", %{conn: conn} do
     conn = get(conn, ~p"/history/#{GameArchive.new_id()}/download")
 
     assert response(conn, 404) == "Game not found"
+    assert get_resp_header(conn, "access-control-allow-origin") == ["*"]
   end
 
   test "replays a game move by move", %{conn: conn} do

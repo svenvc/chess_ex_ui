@@ -101,11 +101,16 @@ defmodule ChessUIWeb.GoldenLiveTest do
 
     assert get_resp_header(conn, "content-disposition") |> hd() =~
              "golden-board-#{@replay}.pgn"
+
+    assert get_resp_header(conn, "access-control-allow-origin") == ["*"]
+
+    assert get_resp_header(conn, "access-control-expose-headers") == ["content-disposition"]
   end
 
   test "returns 404 for an unknown golden download", %{conn: conn} do
     conn = get(conn, ~p"/golden/99-nobody/download")
 
     assert response(conn, 404) == "Game not found"
+    assert get_resp_header(conn, "access-control-allow-origin") == ["*"]
   end
 end

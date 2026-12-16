@@ -7,6 +7,8 @@ defmodule ChessUIWeb.GameDownloadController do
 
   alias ChessUI.{GameArchive, GoldenBoard}
 
+  plug :put_cors_headers
+
   def download(conn, %{"id" => id}) do
     case GameArchive.file_path(id) do
       {:ok, path} ->
@@ -29,6 +31,12 @@ defmodule ChessUIWeb.GameDownloadController do
       :error ->
         not_found(conn)
     end
+  end
+
+  defp put_cors_headers(conn, _opts) do
+    conn
+    |> put_resp_header("access-control-allow-origin", "*")
+    |> put_resp_header("access-control-expose-headers", "content-disposition")
   end
 
   defp put_pgn_headers(conn, filename) do
