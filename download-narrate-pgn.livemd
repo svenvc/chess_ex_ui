@@ -1,0 +1,23 @@
+# Chess Ex
+
+```elixir
+Mix.install([{:chess_ex, github: "svenvc/chess_ex"}, :req])
+```
+
+## Read a game from the history in PGN format
+
+```elixir
+{:ok, %{body: pgn}} = Req.get("https://chess.stfx.eu/history/5383727e-72a1-4104-a382-30eeabe2eaf9/download")
+```
+
+## Convert the PGN format to a game structure
+
+```elixir
+game = Chess.PGN.parse(pgn)
+```
+
+## Use the narrator to print a turn by turn account of the game
+
+```elixir
+Chess.Narrator.print(game)
+```
